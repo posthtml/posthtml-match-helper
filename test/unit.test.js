@@ -101,3 +101,68 @@ test("Matcher object is returned as-is", () => {
 test("Matcher with custom element tag name", () => {
   assert.deepEqual(match("my-custom-element"), { tag: "my-custom-element" });
 });
+
+const invalidSelector = (selector, reason) => ({
+  name: "SyntaxError",
+  message: `posthtml-match-helper: invalid selector "${selector}" (${reason})`,
+});
+
+test("Unparseable selector throws", () => {
+  assert.throws(() => match("div[foo"), invalidSelector("div[foo", "could not parse"));
+});
+
+test("Selector with descendant combinator throws", () => {
+  assert.throws(() => match("div p"), invalidSelector("div p", 'unsupported tag "div p"'));
+});
+
+test("Selector with child combinator throws", () => {
+  assert.throws(() => match("div > p"), invalidSelector("div > p", 'unsupported tag "div > p"'));
+});
+
+test("Selector with empty class name throws", () => {
+  assert.throws(() => match("p..x"), invalidSelector("p..x", "empty class name"));
+});
+
+test("Selector with trailing dot throws", () => {
+  assert.throws(() => match(".foo."), invalidSelector(".foo.", "empty class name"));
+});
+
+test("Selector with malformed attribute throws", () => {
+  assert.throws(() => match("div[foo bar]"), invalidSelector("div[foo bar]", 'invalid attribute "[foo bar]"'));
+});
+
+test("Selector with attribute missing a name throws", () => {
+  assert.throws(() => match("div[=bar]"), invalidSelector("div[=bar]", 'invalid attribute "[=bar]"'));
+});
+
+test("Selector with empty attribute throws", () => {
+  assert.throws(() => match("div[]"), invalidSelector("div[]", 'invalid attribute "[]"'));
+});
+
+test("Malformed attribute among valid ones throws", () => {
+  assert.throws(() => match("div[foo][bar baz][qux]"), invalidSelector("div[foo][bar baz][qux]", 'invalid attribute "[bar baz]"'));
+});
+
+test("Empty selector throws", () => {
+  assert.throws(() => match(""), invalidSelector("", "empty selector"));
+});
+
+test("Selector list with trailing comma throws", () => {
+  assert.throws(() => match("div,"), invalidSelector("", "empty selector"));
+});
+
+test("Invalid selector in array throws", () => {
+  assert.throws(() => match(["div", "div > p"]), invalidSelector("div > p", 'unsupported tag "div > p"'));
+});
+
+test("Matcher with namespaced tag name", () => {
+  assert.deepEqual(match("o:p"), { tag: "o:p" });
+});
+
+test("Matcher with tag name containing digits", () => {
+  assert.deepEqual(match("h1"), { tag: "h1" });
+});
+
+test("Matcher objects in array are returned as-is", () => {
+  assert.deepEqual(match(["div", { tag: "span" }]), [{ tag: "div" }, { tag: "span" }]);
+});

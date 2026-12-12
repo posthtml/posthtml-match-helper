@@ -74,6 +74,22 @@ tree.match(matchHelper("input.\\[display:none\\]"), function (node) {
 
 A matcher object or an array of matcher objects.
 
+#### Throws
+
+A `SyntaxError` if a selector is invalid or uses unsupported syntax, instead of returning a matcher that silently matches the wrong nodes. This includes:
+
+* Combinators (`"div > p"`, `"div p"`) and pseudo-classes (`"a:hover"`<sup><a href="#pseudo_footnote">2</a></sup>).
+* Malformed attribute selectors (`"div[foo"`, `"div[foo bar]"`, `"div[]"`).
+* Empty class names (`"p..x"`, `".foo."`).
+* Empty selectors (`""`, or a trailing comma such as `"div,"`).
+
+```js
+matchHelper("div > p");
+// SyntaxError: posthtml-match-helper: invalid selector "div > p" (unsupported tag "div > p")
+```
+
+**<sup><a name="pseudo_footnote">2</a></sup>** Colons are allowed in tag names so namespaced tags like `"o:p"` keep working. This means `"a:hover"` does not throw; it is treated as the tag name `a:hover`, which won't match a plain `<a>`.
+
 [npm]: https://www.npmjs.com/package/posthtml-match-helper
 [npm-version-shield]: https://img.shields.io/npm/v/posthtml-match-helper.svg
 [npm-stats]: http://npm-stat.com/charts.html?package=posthtml-match-helper
