@@ -25,7 +25,7 @@
     "dev": "node --test --watch",
     "test": "node --test",
     "test:coverage": "node --test --experimental-test-coverage",
-    "lint": "biome lint ./lib",
+    "lint": "npx --yes @biomejs/biome lint ./lib",
     "pretest": "npm run lint",
     "release": "npx np"
   },
@@ -39,8 +39,5 @@
   ],
   "peerDependencies": {
     "posthtml": "^0.16.6"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^2.5.8"
   }
 }
