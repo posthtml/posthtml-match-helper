@@ -6,7 +6,7 @@
   "author": "Rasmus Fløe (https://github.com/phloe)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/posthtml/posthtml-match-helper.git"
+    "url": "git+https://github.com/posthtml/posthtml-match-helper.git"
   },
   "bugs": "https://github.com/posthtml/posthtml-match-helper/issues",
   "type": "module",
