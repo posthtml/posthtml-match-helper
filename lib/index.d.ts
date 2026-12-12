@@ -2,7 +2,7 @@ import type { AttrMatcher, StringMatcher } from "posthtml";
 
 interface Matcher {
   tag?: StringMatcher;
-  attrs: AttrMatcher;
+  attrs?: AttrMatcher;
 }
 
 /**
