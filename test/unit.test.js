@@ -166,3 +166,33 @@ test("Matcher with tag name containing digits", () => {
 test("Matcher objects in array are returned as-is", () => {
   assert.deepEqual(match(["div", { tag: "span" }]), [{ tag: "div" }, { tag: "span" }]);
 });
+
+test("Regex characters in attribute values are matched literally", () => {
+  const { href } = match('[href*="?"]').attrs;
+  assert.equal(href.test("/search?q=1"), true);
+  assert.equal(href.test("/search"), false);
+});
+
+test("Dot in attribute value is matched literally", () => {
+  const { "data-x": x } = match("[data-x^=a.b]").attrs;
+  assert.equal(x.test("a.bc"), true);
+  assert.equal(x.test("aXb"), false);
+});
+
+test("Regex characters in class names are matched literally", () => {
+  const { class: cls } = match(".foo+bar").attrs;
+  assert.equal(cls.test("foo+bar"), true);
+  assert.equal(cls.test("fooooobar"), false);
+});
+
+test("Escaped dot in class name is part of the class", () => {
+  const { class: cls } = match(".w-1\\.5").attrs;
+  assert.equal(cls.test("w-1.5"), true);
+  assert.equal(cls.test("w-1 5"), false);
+});
+
+test("Escaped class among multiple classes", () => {
+  const { class: cls } = match(".foo.w-1\\.5").attrs;
+  assert.equal(cls.test("w-1.5 foo"), true);
+  assert.equal(cls.test("w-1 5 foo"), false);
+});
