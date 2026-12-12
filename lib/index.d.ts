@@ -1,4 +1,6 @@
-import type { AttrMatcher, StringMatcher } from "posthtml";
+// Copied from posthtml.
+type StringMatcher = string | RegExp;
+type AttrMatcher = Record<string, StringMatcher>;
 
 interface Matcher {
 	tag?: StringMatcher;
