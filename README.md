@@ -53,16 +53,17 @@ tree.match(matchHelper("input.my-control[type!='radio'][checked], input[value^='
 
 ## Classnames with escaped characters
 
-If you need to match nodes with classnames that use escaped characters, like those in Tailwind CSS utilities with arbitrary values, use the following syntax:
+Class names containing `.`, `[`, `]` or `\` – common in Tailwind CSS utilities such as `w-1.5` or `w-[calc(100%-2rem)]` – must escape those characters with a backslash, as in CSS. Other characters (like the `:` in `hover:bg-red-500`) can be used as-is.
+
+Remember that a backslash in a JavaScript string must itself be escaped, so the selector `.w-1\.5` is written `".w-1\\.5"`:
 
 ```js
 import matchHelper from "posthtml-match-helper";
 
-tree.match(matchHelper("input.\\[display:none\\]"), function (node) {
-  // do stuff with node that matched either of the selectors...
+tree.match(matchHelper("div.w-1\\.5.\\[display:none\\]"), function (node) {
+  // do stuff with node that has both the w-1.5 and [display:none] classes...
 });
 ```
-
 
 ## The helper function
 
@@ -73,6 +74,22 @@ tree.match(matchHelper("input.\\[display:none\\]"), function (node) {
 #### Returns
 
 A matcher object or an array of matcher objects.
+
+#### Throws
+
+A `SyntaxError` if a selector is invalid or uses unsupported syntax, instead of returning a matcher that silently matches the wrong nodes. This includes:
+
+* Combinators (`"div > p"`, `"div p"`) and pseudo-classes (`"a:hover"`<sup><a href="#pseudo_footnote">2</a></sup>).
+* Malformed attribute selectors (`"div[foo"`, `"div[foo bar]"`, `"div[]"`).
+* Empty class names (`"p..x"`, `".foo."`).
+* Empty selectors (`""`, or a trailing comma such as `"div,"`).
+
+```js
+matchHelper("div > p");
+// SyntaxError: posthtml-match-helper: invalid selector "div > p" (unsupported tag "div > p")
+```
+
+**<sup><a name="pseudo_footnote">2</a></sup>** Colons are allowed in tag names so namespaced tags like `"o:p"` keep working. This means `"a:hover"` does not throw; it is treated as the tag name `a:hover`, which won't match a plain `<a>`.
 
 [npm]: https://www.npmjs.com/package/posthtml-match-helper
 [npm-version-shield]: https://img.shields.io/npm/v/posthtml-match-helper.svg
