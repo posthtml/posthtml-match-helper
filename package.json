@@ -36,8 +36,5 @@
     "posthtml",
     "posthtml-helper",
     "posthtml-matcher"
-  ],
-  "peerDependencies": {
-    "posthtml": "^0.16.6"
-  }
+  ]
 }
