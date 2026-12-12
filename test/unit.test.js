@@ -213,3 +213,22 @@ test("Escaped class among multiple classes", () => {
   assert.equal(cls.test("w-1.5 foo"), true);
   assert.equal(cls.test("w-1 5 foo"), false);
 });
+
+test("Matcher with empty attribute value", () => {
+  assert.deepEqual(match('[foo=""]'), { attrs: { foo: "" } });
+});
+
+test("Empty value with substring operators matches nothing", () => {
+  for (const operator of ["~", "^", "$", "*", "!"]) {
+    const { foo } = match(`[foo${operator}=""]`).attrs;
+    assert.equal(foo.test(""), false, `${operator}= on ""`);
+    assert.equal(foo.test("bar"), false, `${operator}= on "bar"`);
+  }
+});
+
+test("Empty value with dash operator matches empty or dash-prefixed values", () => {
+  const { foo } = match('[foo|=""]').attrs;
+  assert.equal(foo.test(""), true);
+  assert.equal(foo.test("-bar"), true);
+  assert.equal(foo.test("bar"), false);
+});
