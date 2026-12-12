@@ -24,7 +24,7 @@
   "scripts": {
     "dev": "node --test --watch",
     "test": "node --test",
-    "coverage": "node --test --experimental-test-coverage",
+    "test:coverage": "node --test --experimental-test-coverage",
     "lint": "biome lint ./lib",
     "pretest": "npm run lint",
     "release": "npx np"
