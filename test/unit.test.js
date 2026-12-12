@@ -17,7 +17,7 @@ test("Matcher with one class", () => {
 test("Matcher with multiple classes", () => {
   assert.deepEqual(match(".foo.bar.baz"), {
     attrs: {
-      class: /(?:^|\s)foo\s(?:.*?\s)?bar\s(?:.*?\s)?baz(?:\s|$)|(?:^|\s)foo\s(?:.*?\s)?baz\s(?:.*?\s)?bar(?:\s|$)|(?:^|\s)bar\s(?:.*?\s)?foo\s(?:.*?\s)?baz(?:\s|$)|(?:^|\s)bar\s(?:.*?\s)?baz\s(?:.*?\s)?foo(?:\s|$)|(?:^|\s)baz\s(?:.*?\s)?foo\s(?:.*?\s)?bar(?:\s|$)|(?:^|\s)baz\s(?:.*?\s)?bar\s(?:.*?\s)?foo(?:\s|$)/
+      class: /^(?=[\s\S]*(?:^|\s)foo(?:\s|$))(?=[\s\S]*(?:^|\s)bar(?:\s|$))(?=[\s\S]*(?:^|\s)baz(?:\s|$))/
     }
   });
 });
@@ -165,6 +165,23 @@ test("Matcher with tag name containing digits", () => {
 
 test("Matcher objects in array are returned as-is", () => {
   assert.deepEqual(match(["div", { tag: "span" }]), [{ tag: "div" }, { tag: "span" }]);
+});
+
+test("Multiple classes match in any order", () => {
+  const { class: cls } = match(".foo.bar").attrs;
+  assert.equal(cls.test("bar foo"), true);
+  assert.equal(cls.test("foo qux bar"), true);
+  assert.equal(cls.test("foo"), false);
+  assert.equal(cls.test("foobar bar"), false);
+});
+
+test("Multiple classes match across lines", () => {
+  assert.equal(match(".foo.bar").attrs.class.test("foo\n  qux\n  bar"), true);
+});
+
+test("Many classes produce a compact regex", () => {
+  const selector = Array.from({ length: 9 }, (_, i) => `.c${i}`).join("");
+  assert.ok(match(selector).attrs.class.source.length < 500);
 });
 
 test("Regex characters in attribute values are matched literally", () => {
